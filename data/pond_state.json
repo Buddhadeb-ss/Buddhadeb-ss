@@ -1,0 +1,24 @@
+{
+  "revision": 1,
+  "lights": "warm",
+  "snow": "gentle",
+  "koi_fed": 7,
+  "last_visitor": "Buddhadeb-ss",
+  "ornaments": [
+    {
+      "tag": "DB",
+      "note": "Merry coding & happy building!",
+      "color": "#D97757"
+    },
+    {
+      "tag": "DSCE",
+      "note": "Keep soldering & shipping",
+      "color": "#E8B86D"
+    },
+    {
+      "tag": "KOI",
+      "note": "Winter pond online",
+      "color": "#5B9AA9"
+    }
+  ]
+}
