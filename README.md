@@ -24,4 +24,8 @@
 </p>
 
 <!-- START: GIT KOI -->
+<p align="center">
+  <img src="assets/sanctuary-koi.svg" alt="Commit-Grown Git Koi" width="100%" /><br/>
+  <img src="koi/koi.gif" alt="Commit-grown Git Koi" width="220" />
+</p>
 <!-- END: GIT KOI -->
