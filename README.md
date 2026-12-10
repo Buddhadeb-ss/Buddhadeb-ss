@@ -1,6 +1,6 @@
 <!-- START: SANCTUARY SCENE -->
 <p align="center">
-  <img src="assets/sanctuary-2.svg" alt="Buddhadeb's Winter Koi Workshop" width="100%" />
+  <img src="assets/sanctuary-3.svg" alt="Buddhadeb's Winter Koi Workshop" width="100%" />
 </p>
 <!-- END: SANCTUARY SCENE -->
 
