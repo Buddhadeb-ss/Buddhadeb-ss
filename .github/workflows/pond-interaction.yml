@@ -1,0 +1,113 @@
+name: Winter Koi Pond Interaction
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: readme-state
+  cancel-in-progress: false
+
+jobs:
+  handle-pond-action:
+    if: startsWith(github.event.issue.title, '[Pond]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Apply Pond Action & Regenerate Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_USER: ${{ github.event.issue.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          python scripts/generate_assets.py --from-issue
+
+      - name: Validate Profile Integrity
+        run: |
+          python scripts/validate_profile.py
+
+      - name: Commit and Push Updated Pond State
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          paths_to_stage=()
+          for p in data assets README.md; do
+            if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then
+              paths_to_stage+=("$p")
+            fi
+          done
+          if [ "${#paths_to_stage[@]}" -gt 0 ]; then
+            git add -A -- "${paths_to_stage[@]}"
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(pond): update winter pond scene [skip ci]"
+            git push
+          else
+            echo "No pond state changes detected; skipping commit."
+          fi
+
+      - name: Comment and Close Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const clean = (val) => String(val ?? '').replace(/[\r\n`]/g, '').trim();
+
+            let stateLines = [];
+            try {
+              const state = JSON.parse(fs.readFileSync('data/pond_state.json', 'utf8'));
+              const ornamentCount = Array.isArray(state.ornaments) ? state.ornaments.length : 0;
+              stateLines = [
+                '',
+                `**Current Pond State (rev #${clean(state.revision ?? 1)})**`,
+                `- **Lights:** \`${clean(state.lights ?? 'warm')}\``,
+                `- **Snow:** \`${clean(state.snow ?? 'gentle')}\``,
+                `- **Koi fed:** \`${clean(state.koi_fed ?? 0)}\``,
+                `- **Ornaments:** \`${ornamentCount}\``,
+              ];
+            } catch (err) {
+              console.warn('Could not read data/pond_state.json:', err.message);
+            }
+
+            const visitor = clean(context.payload.issue.user?.login || 'friend');
+            const repoUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}`;
+            const body = [
+              `Thanks for visiting the Winter Koi Pond, @${visitor}!`,
+              '',
+              'Your pond interaction has been applied and the profile README assets have been refreshed.',
+              ...stateLines,
+              '',
+              `Visit the [profile README](${repoUrl}) to see the updated winter pond.`,
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed',
+              state_reason: 'completed',
+            });

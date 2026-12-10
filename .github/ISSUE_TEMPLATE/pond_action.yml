@@ -1,0 +1,31 @@
+name: Pond Interactive Action
+description: Interact with the Winter Koi Pond on the profile README (toggle lights, cycle snow, feed the koi, or hang a holiday ornament).
+title: "[Pond] Interactive action"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome to the Winter Koi Pond! Pick an action below and submit this issue.
+        A GitHub Action will update the pond scene on the profile README, leave a status reply, and close this issue automatically.
+
+  - type: dropdown
+    id: action
+    attributes:
+      label: Action
+      description: Choose an interactive action for the winter koi pond.
+      options:
+        - toggle-lights
+        - cycle-snow
+        - feed-koi
+        - hang-ornament
+    validations:
+      required: true
+
+  - type: input
+    id: wish
+    attributes:
+      label: Wish
+      description: Optional short note or holiday wish for your ornament (max 36 chars; ignored for non-ornament actions).
+      placeholder: Happy coding & warm lights! (max 36 chars)
+    validations:
+      required: false

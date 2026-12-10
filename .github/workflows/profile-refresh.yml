@@ -15,6 +15,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: readme-state
+  cancel-in-progress: false
+
 jobs:
   refresh-and-verify:
     runs-on: ubuntu-latest
@@ -29,6 +33,14 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Generate Activity Koi
+        uses: yalongwastaken/git-koi@v1
+        with:
+          login: ${{ github.repository_owner }}
+          body: gold
+          output-dir: koi
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Generate Dynamic Assets & Telemetry
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,13 +53,21 @@ jobs:
 
       - name: Commit and Push Changes If Any
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-          # Check for changes in tracked files and assets
-          if [ -n "$(git status --porcelain assets/ README.md)" ]; then
-            git add assets/ README.md
-            git commit -m "chore(telemetry): auto-refresh profile metrics and generated assets [skip ci]"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          paths_to_stage=()
+          for p in koi assets data README.md; do
+            if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then
+              paths_to_stage+=("$p")
+            fi
+          done
+          if [ "${#paths_to_stage[@]}" -gt 0 ]; then
+            git add -A -- "${paths_to_stage[@]}"
+          fi
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(telemetry): auto-refresh profile metrics, koi, and assets [skip ci]"
             git push
           else
             echo "No telemetry changes detected. Clean working tree; no commit created."
