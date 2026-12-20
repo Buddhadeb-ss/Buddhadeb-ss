@@ -950,8 +950,7 @@ def generate_sanctuary_svg(state: dict) -> str:
     )
 
     left_status = (
-        f"Lights: {lights_mode.title()} · Snow: {snow_mode.title()} · "
-        f"Koi Fed: {koi_fed} · Ornaments: {len(ornaments)}/{MAX_ORNAMENTS}"
+        "BeagleBoard GSoC & Open Source · Bare-Metal C & Linux Device Trees"
     )
     left_size = 11.2
     left_w = measure_serif_text(left_status, left_size, style="regular")
@@ -961,19 +960,8 @@ def generate_sanctuary_svg(state: dict) -> str:
     min_gap = 28.0
     max_right_w = max(140.0, right_x - (left_x + left_w + min_gap))
 
-    def _format_right_status(handle: str) -> str:
-        return f"Last visitor: @{handle} · Click a lantern below"
-
-    display_visitor = last_visitor
+    right_status = "Winter Workshop · Bengaluru"
     right_size = 11.2
-    right_status = _format_right_status(display_visitor)
-    while (
-        len(display_visitor) > 4
-        and measure_serif_text(right_status, right_size, style="italic") > max_right_w
-    ):
-        display_visitor = display_visitor[:-1]
-        right_status = _format_right_status(f"{display_visitor}...")
-
     right_w = measure_serif_text(right_status, right_size, style="italic")
     if right_w > max_right_w and right_w > 0:
         right_size = right_size * (max_right_w / right_w)
@@ -1234,20 +1222,20 @@ def generate_button_svg(kind: str, label: str, accent: str) -> str:
 
 
 def generate_link_svg(label: str, accent: str) -> str:
-    """Render a crisp 128x36 flush editorial serif footer link pill SVG."""
-    font_size = 12.5
+    """Render a crisp 112x36 flush editorial serif footer link pill SVG."""
+    font_size = 11.5
     text_w = measure_serif_text(label, font_size, style="semibold")
-    dot_diameter = 4.4
-    gap = 7.0
+    dot_diameter = 4.0
+    gap = 5.5
     total_content = dot_diameter + gap + text_w
-    left_x = (128.0 - total_content) / 2.0
+    left_x = (112.0 - total_content) / 2.0
     dot_cx = left_x + dot_diameter / 2.0
     text_x = left_x + dot_diameter + gap
 
     label_svg = render_serif_svg(
         label,
         x=text_x,
-        y=22.0,
+        y=21.8,
         size=font_size,
         fill="#FAF8F5",
         style="semibold",
@@ -1255,7 +1243,7 @@ def generate_link_svg(label: str, accent: str) -> str:
     )
 
     return f"""<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 36" width="128" height="36" role="img" aria-label="{xml_escape(label)}">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 36" width="112" height="36" role="img" aria-label="{xml_escape(label)}">
   <title>{xml_escape(label)}</title>
   <defs>
     <linearGradient id="linkBg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1264,10 +1252,10 @@ def generate_link_svg(label: str, accent: str) -> str:
       <stop offset="100%" stop-color="#181613"/>
     </linearGradient>
   </defs>
-  <rect x="1.5" y="1.5" width="125" height="33" rx="8.5" fill="url(#linkBg)" stroke="#332F2A" stroke-width="1.2"/>
-  <line x1="13" y1="2.6" x2="115" y2="2.6" stroke="{accent}" stroke-opacity="0.4" stroke-width="1" stroke-linecap="round"/>
-  <circle cx="{dot_cx:.2f}" cy="18.0" r="4.4" fill="{accent}" opacity="0.2"/>
-  <circle cx="{dot_cx:.2f}" cy="18.0" r="2.2" fill="{accent}"/>
+  <rect x="1.25" y="1.5" width="109.5" height="33" rx="8.5" fill="url(#linkBg)" stroke="#332F2A" stroke-width="1.2"/>
+  <line x1="11" y1="2.6" x2="101" y2="2.6" stroke="{accent}" stroke-opacity="0.4" stroke-width="1" stroke-linecap="round"/>
+  <circle cx="{dot_cx:.2f}" cy="18.0" r="4.0" fill="{accent}" opacity="0.2"/>
+  <circle cx="{dot_cx:.2f}" cy="18.0" r="2.0" fill="{accent}"/>
   {label_svg}
 </svg>
 """
@@ -1330,7 +1318,7 @@ def write_svg_verified(path: str, content: str) -> None:
 
 
 def generate_all_svgs(state: dict) -> list[str]:
-    """Prune old sanctuary SVGs and write sanctuary-<rev>.svg, buttons, and footer link SVGs."""
+    """Prune old sanctuary SVGs and write sanctuary-<rev>.svg and footer link SVGs."""
     os.makedirs(ASSETS_DIR, exist_ok=True)
     rev = normalize_state(state)["revision"]
 
@@ -1342,18 +1330,8 @@ def generate_all_svgs(state: dict) -> list[str]:
     write_svg_verified(sanctuary_path, generate_sanctuary_svg(state))
     written.append(sanctuary_path)
 
-    buttons = (
-        ("lights", "btn_lights.svg", "Toggle Lights", "#E8B86D"),
-        ("snow", "btn_snow.svg", "Cycle Snow", "#9AC0CE"),
-        ("koi", "btn_koi.svg", "Feed the Koi", "#D97757"),
-        ("ornament", "btn_ornament.svg", "Hang Ornament", "#5B9AA9"),
-    )
-    for kind, filename, label, accent in buttons:
-        btn_path = os.path.join(ASSETS_DIR, filename)
-        write_svg_verified(btn_path, generate_button_svg(kind, label, accent))
-        written.append(btn_path)
-
     links = (
+        ("link_contributions.svg", "Contributions", "#5B9AA9"),
         ("link_github.svg", "GitHub", "#D97757"),
         ("link_portfolio.svg", "Portfolio", "#E8B86D"),
         ("link_linkedin.svg", "LinkedIn", "#D97757"),
@@ -1366,11 +1344,6 @@ def generate_all_svgs(state: dict) -> list[str]:
         link_path = os.path.join(ASSETS_DIR, filename)
         write_svg_verified(link_path, generate_link_svg(label, accent))
         written.append(link_path)
-
-    if os.path.isfile(KOI_GIF_PATH):
-        koi_card_path = os.path.join(ASSETS_DIR, "sanctuary-koi.svg")
-        write_svg_verified(koi_card_path, generate_git_koi_card_svg())
-        written.append(koi_card_path)
 
     return written
 
@@ -1419,21 +1392,6 @@ def update_readme_scene(rev: int) -> bool:
             )
     else:
         print("Sanctuary markers absent in README.md; skipping marker replacement.")
-
-    if (
-        os.path.isfile(KOI_GIF_PATH)
-        and KOI_START_MARKER in new_content
-        and KOI_END_MARKER in new_content
-    ):
-        koi_block = (
-            '<p align="center">\n'
-            '  <img src="assets/sanctuary-koi.svg" alt="Commit-Grown Git Koi" width="100%" /><br/>\n'
-            '  <img src="koi/koi.gif" alt="Commit-grown Git Koi" width="220" />\n'
-            "</p>"
-        )
-        new_content = _replace_between_markers(
-            new_content, KOI_START_MARKER, KOI_END_MARKER, koi_block
-        )
 
     if new_content != content:
         with open(README_PATH, "w", encoding="utf-8") as fh:
