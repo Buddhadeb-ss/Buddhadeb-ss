@@ -4,9 +4,9 @@ A running record of my pull requests, organized into GSoC and other open-source 
 
 | Track | PRs | ✅ Merged | Where |
 | --- | --- | --- | --- |
-| 🎯 GSoC | 4 | 4 | 🐾 BeagleBoard (2 repos) |
+| 🎯 GSoC | 5 | 5 | 🐾 BeagleBoard (2 repos) |
 | 🌟 Other | 8 | 8 | scrutinydebugger, pointblank-club, firstcontributions, personal (5 repos) |
-| **Total** | **12** | **12** | **7 repositories** |
+| **Total** | **13** | **13** | **7 repositories** |
 
 - **GitHub:** [@Buddhadeb-ss](https://github.com/Buddhadeb-ss)
 - **Shareable link:** <https://github.com/Buddhadeb-ss/Buddhadeb-ss/blob/main/contributions.md>
@@ -20,7 +20,7 @@ Pull requests for my Google Summer of Code (GSoC) organizations. Only GSoC orgs 
 
 ### 🐾 BeagleBoard
 
-**4 PRs · 4 ✅ merged · 2 repositories**
+**5 PRs · 5 ✅ merged · 2 repositories**
 
 | Repository | PR | Title | Type | Status | Date | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
