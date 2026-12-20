@@ -23,6 +23,17 @@
 
 ---
 
+### What I Do
+
+**Embedded Firmware** &mdash; Bare-metal C/C++ on ESP32 &amp; STM32, FreeRTOS, and Zephyr<br/>
+**Hardware &amp; PCB Design** &mdash; Custom schematics and multi-layer boards in KiCad<br/>
+**Systems &amp; Open Source** &mdash; Linux device trees, POSIX C tooling, and upstream contributions<br/>
+**Edge Vision &amp; Photography** &mdash; On-device ML by day, street frames after dark
+
+<br/>
+
+---
+
 ### Tech Stack
 
 <p>
